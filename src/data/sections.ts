@@ -36,6 +36,7 @@ export const sections = {
     prev: "Previous member",
     next: "Next member",
     socials: "Signal",
+    advisorLabel: "Faculty advisor",
     tiers: {
       faculty: "Faculty advisors",
       core: "Core — clearance A",

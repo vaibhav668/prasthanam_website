@@ -7,10 +7,12 @@ import { SectionHeader } from "../components/layout/SectionHeader";
 import { EmptyState } from "../components/ui/EmptyState";
 import { MemberOrbit } from "./team/MemberOrbit";
 import { MemberCard } from "./team/MemberCard";
+import { Avatar } from "./team/Avatar";
 import { useInView } from "../hooks/useInView";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
-const ORDER: MemberTier[] = ["faculty", "core", "lead", "member"];
+// Faculty advisors are shown in their own card above the ring, not in it.
+const ORDER: MemberTier[] = ["core", "lead", "member"];
 const AUTOPLAY_MS = 4500;
 
 const Arrow = ({ dir, label, onClick }: { dir: "prev" | "next"; label: string; onClick: () => void }) => (
@@ -27,7 +29,8 @@ const Arrow = ({ dir, label, onClick }: { dir: "prev" | "next"; label: string; o
 
 export default function Team() {
   const copy = sections.team;
-  // faculty → core → leads → members around the ring
+  const advisors = useMemo(() => team.filter((m) => m.tier === "faculty"), []);
+  // core → leads → members around the ring
   const members = useMemo(() => ORDER.flatMap((t) => team.filter((m) => m.tier === t)), []);
   const n = members.length;
   const [pos, setPos] = useState(0); // cumulative, so the ring always turns the short way
@@ -66,6 +69,34 @@ export default function Team() {
       <div aria-hidden className="halftone pointer-events-none absolute right-0 top-0 h-80 w-80 opacity-50 [mask-image:radial-gradient(closest-side,black,transparent)]" />
       <div className="wrap relative">
         <SectionHeader id="team" index={4} label={copy.label} title={copy.title} kicker={<p>{copy.kicker}</p>} />
+
+        {advisors.length > 0 && (
+          <ul className="mb-14 grid gap-4 sm:mb-16 md:grid-cols-2">
+            {advisors.map((a) => (
+              <li key={a.id} className="flex items-center gap-5 border border-line bg-ink-2 p-4 sm:gap-6 sm:p-5">
+                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-paper/70 sm:h-32 sm:w-32">
+                  <Avatar member={a} size={128} big />
+                </div>
+                <div className="min-w-0">
+                  <p className="label text-red-text">{copy.advisorLabel}</p>
+                  <h3 className="mt-2 font-display text-xl font-extrabold leading-tight tracking-[-0.02em] sm:text-2xl [overflow-wrap:anywhere]">{a.name}</h3>
+                  {a.branch && <p className="mono mt-2 text-xs uppercase tracking-[0.1em] text-mute">{a.branch}</p>}
+                  {a.socials?.linkedin && (
+                    <a
+                      href={a.socials.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ss tap mono mt-2 inline-flex items-center gap-2 text-xs uppercase tracking-[0.1em] text-paper/80 hover:text-paper"
+                      data-text="↗ LinkedIn"
+                    >
+                      ↗ LinkedIn
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {n === 0 ? (
           <EmptyState message={copy.empty} />

@@ -19,6 +19,14 @@ type MemberInput = Omit<Member, "role" | "tier" | "skills"> & Partial<Pick<Membe
 
 const items: MemberInput[] = [
   {
+    id: "priti-dimri",
+    name: "Priti Dimri",
+    role: "Faculty Advisor",
+    tier: "faculty",
+    branch: "GBPIET",
+    year: "Faculty",
+  },
+  {
     id: "member-01",
     name: "Uday Pant",
     branch: "ME",
